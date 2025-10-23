@@ -1,0 +1,30 @@
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: {{ .Values.issuerName }}
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: {{ .Values.issuerName }}
+spec:
+  ca:
+    secretName: {{ .Values.issuerName }}-secret
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ .Values.issuerName }}-selfsigned-ca
+spec:
+  isCA: true
+  commonName: {{ .Values.issuerName }}-selfsigned-ca
+  secretName: {{ .Values.issuerName }}-secret
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: {{ .Values.issuerName }}
+    kind: ClusterIssuer
+    group: cert-manager.io
